@@ -198,22 +198,23 @@ def main():
         # narrowing it stopped `cline` from counting as a name, and a note about
         # a run in cline closed kimi's pair by merely mentioning it. Ambiguity
         # is judged against every host the set knows, demanded or not.
-        checks += 1
-        across = [json.dumps({"kind": "note", "stage": "livecall",
-                              "text": "new: прогнано в qoder, там же отказ; заодно kilo",
-                              "ts": "2099-01-01T00:00:00+00:00"})]
-        (run_dir / name).write_text("\n".join(across) + "\n", encoding="utf-8")
-        if ("new", "kilo") not in mod.missing_livecalls(at):
-            failures.append("заметка про прогон в qoder закрыла пару kilo — "
-                            "имя вне HOSTS перестало создавать двусмысленность")
+        for host in ("qoder", "freehand"):
+            checks += 1
+            across = [json.dumps({"kind": "note", "stage": "livecall",
+                                  "text": f"new: прогнано в {host}, там же отказ; заодно kilo",
+                                  "ts": "2099-01-01T00:00:00+00:00"})]
+            (run_dir / name).write_text("\n".join(across) + "\n", encoding="utf-8")
+            if ("new", "kilo") not in mod.missing_livecalls(at):
+                failures.append(f"заметка про прогон в {host} закрыла пару kilo — "
+                                "имя вне HOSTS перестало создавать двусмысленность")
 
         # The name list the gate demands from and the name list it recognises are
         # different lists: dropping a name from the second one reopens the bug.
         checks += 1
         known = getattr(mod, "KNOWN_HOSTS", None)
         if known is None or set(known) != {"claude", "codex", "kimi", "opencode",
-                                          "omp", "cline", "kilo", "qoder"}:
-            failures.append(f"KNOWN_HOSTS не знает все восемь имён: {known}")
+                                          "omp", "cline", "kilo", "qoder", "freehand"}:
+            failures.append(f"KNOWN_HOSTS не знает все девять имён: {known}")
 
         # a fieldless note naming one host still counts: the notes written
         # before the fields existed were not ambiguous

@@ -333,6 +333,58 @@ def main():
         if agents.is_file() and "primeskills:begin" in agents.read_text(encoding="utf-8"):
             failures.append("cline: uninstall не снял блок из ~/.agents/AGENTS.md")
 
+    for relocated in ("", "profiles/reviewer"):
+        with tempfile.TemporaryDirectory() as home:
+            h = Path(home)
+            host = h / (relocated or ".freehand")
+            host.mkdir(parents=True)
+            instructions = host / "AGENTS.md"
+            instructions.write_text("Owner instructions\n", encoding="utf-8")
+            config = host / "config.json"
+            config.write_text('{"model":"glm-5.4"}\n', encoding="utf-8")
+            foreign = host / "skills" / "priymak" / "SKILL.md"
+            foreign.parent.mkdir(parents=True)
+            foreign.write_text("Another skill\n", encoding="utf-8")
+            env = dict(os.environ, HOME=home, FREEHAND_HOME=relocated)
+
+            def freehand_install(*args):
+                return subprocess.run(
+                    [sys.executable, str(TOOL), "freehand", "--live", *args],
+                    cwd=home, capture_output=True, text=True, env=env,
+                )
+
+            install = freehand_install("--apply")
+            checks += 1
+            expected = {p.parent.name for p in ROOT.glob("skills/*/SKILL.md")}
+            links = {p.name for p in (host / "skills").iterdir()
+                     if p.is_symlink() and (p / "SKILL.md").is_file()}
+            if install.returncode or links != expected:
+                failures.append(f"freehand: skills in {host}: {install.stdout}{install.stderr}")
+            checks += 1
+            text = instructions.read_text(encoding="utf-8")
+            if (not text.startswith("Owner instructions\n")
+                    or text.count("<!-- primeskills:begin -->") != 1
+                    or str(ROOT / "core" / "PRINCIPLES.md") not in text):
+                failures.append(f"freehand: no managed core pointer in {instructions}")
+
+            doctor = ROOT / "bin" / "primeskills-doctor"
+            report = subprocess.run([sys.executable, str(doctor)], cwd=home,
+                                    capture_output=True, text=True, env=env)
+            checks += 1
+            if not all(re.search(rf"\[ok  \] freehand\s+{field}", report.stdout)
+                       for field in ("skills linked", "core reachable")):
+                failures.append(f"freehand: doctor did not recognize {host}:\n{report.stdout}")
+
+            uninstall = freehand_install("--apply", "--uninstall")
+            checks += 1
+            if (uninstall.returncode or list((host / "skills").iterdir()) != [foreign.parent]
+                    or foreign.read_text(encoding="utf-8") != "Another skill\n"
+                    or instructions.read_text(encoding="utf-8").strip() != "Owner instructions"
+                    or config.read_text(encoding="utf-8") != '{"model":"glm-5.4"}\n'
+                    or (host / "commands").exists()
+                    or (relocated and (h / ".freehand").exists())):
+                failures.append(f"freehand: uninstall did not preserve user files: {uninstall.stderr}")
+
     # OMP uses its native agent directory for both skills and AGENTS.md. The
     # directory is relocatable through PI_CODING_AGENT_DIR, so both the default
     # and relocated paths must be real inputs rather than documentation-only.

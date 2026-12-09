@@ -43,6 +43,9 @@ def omp_agent_dir():
 
 
 OMP_AGENT_DIR, OMP_AGENT_DIR_ERROR = omp_agent_dir()
+# Match FreeHand's default and empty-variable fallback. Use an absolute path
+# in the installed-skill manifest even when the host directory is relative.
+FREEHAND_HOME = Path(os.environ.get("FREEHAND_HOME") or HOME / ".freehand").absolute()
 # A pin is a git worktree the agents read instead of the live working copy.
 # Without one, editing a file here changes the behaviour of every agent
 # immediately, including the session running right now -- which has already
@@ -56,6 +59,7 @@ PIN_FILE = HOME / ".primeskills" / "pin.json"
 TARGETS = {
     "claude": HOME / ".claude" / "skills",
     "codex": HOME / ".codex" / "skills",
+    "freehand": FREEHAND_HOME / "skills",
     "opencode": HOME / ".config" / "opencode" / "skills",
     "omp": OMP_AGENT_DIR / "skills",
     "cline": HOME / ".cline" / "skills",
@@ -124,6 +128,7 @@ PROFILES = {
 ALWAYS_LOADED = {
     "claude": HOME / ".claude" / "CLAUDE.md",
     "codex": HOME / ".codex" / "AGENTS.md",
+    "freehand": FREEHAND_HOME / "AGENTS.md",
     "kimi": HOME / ".kimi-code" / "AGENTS.md",
     "omp": OMP_AGENT_DIR / "AGENTS.md",
     # Cline reads the cross-tool agents.md standard from ~/.agents (its docs
@@ -996,7 +1001,7 @@ def unpin(agents, force=False, apply_it=True):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("agents", nargs="*", default=[],
-                    help="claude codex opencode kimi omp cline kilo qoder; "
+                    help="claude codex freehand opencode kimi omp cline kilo qoder; "
                          "empty = all")
     ap.add_argument("--apply", action="store_true", help="do it (default: print the plan)")
     ap.add_argument("--uninstall", action="store_true")

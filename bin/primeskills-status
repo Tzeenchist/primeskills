@@ -32,6 +32,8 @@ SUPPORT = [
      "editing tools held; shell writes anywhere — advisory, not a boundary"),
     ("Codex", "skills + core pointer in ~/.codex/AGENTS.md",
      "profile syntax correct; sandbox unusable here — advisory only"),
+    ("FreeHand", "skills + core pointer in AGENTS.md under FREEHAND_HOME (default ~/.freehand)",
+     "bash runs with user permissions — advisory only"),
     ("OpenCode", "skills + core in instructions + prime-analyst profile",
      "edit/write denied; shell is a separate channel — advisory"),
     ("Kimi", "extra_skill_dirs + core pointer + prime-analyst profile",
