@@ -912,6 +912,24 @@ def main():
         if "--target" not in out:
             failures.append(f"may без --target не назвал нужный флаг: {out.strip()!r}")
 
+    with tempfile.TemporaryDirectory() as tmp:
+        repo = Path(tmp) / "repo"
+        repo.mkdir()
+        make_repo(repo)
+
+        # A command that cannot start must leave a failed proof even on a
+        # fresh journal that has no earlier PASS.
+        missing_command = repo / "missing-verification-command"
+        checks += 1
+        code, out = run(repo, "ship", "--expect", "0 failed", "--",
+                        str(missing_command))
+        if code != 1 or "test command did not start" not in out:
+            failures.append(f"ship скрыл ошибку запуска команды: {code}\n{out}")
+        checks += 1
+        code, out = run(repo, "check", "verify")
+        if code != 2 or "verify: FAIL" not in out or "test command did not start" not in out:
+            failures.append(f"сбой запуска не записан в свежий журнал: {code}\n{out}")
+
     # PS-093: a review verdict is about the tree the review started on. The
     # verdict used to bind to the tree at the moment it was written, so a fix
     # made during the review was certified without anyone reading it (PS-091,
