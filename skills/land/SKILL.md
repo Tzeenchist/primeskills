@@ -26,10 +26,10 @@ order exists to prevent.
   checked against the run record before it happens, never remembered afterwards.
 
 ## Procedure
-1. Ask the record whether the proof is still about this tree:
-   `primeskills-run check verify`. Stale or missing means run the full suite
-   again on the final state → **verify:** exit 0, counts match, and `check`
-   answers `current`
+1. Use `verify` to resolve the test evidence required for landing, including
+   the full suite if the repository or release requires it. If prior evidence
+   is missing or stale, verify the full suite on the final state
+   → **verify:** current PASS with sufficient coverage
 2. First pass over the whole change (G17): scan for keys, tokens, passwords,
    `.env` changes, real identifiers, absolute paths from your machine. The
    pre-push hook blocks vendor tokens and secrets registered with
@@ -46,7 +46,8 @@ order exists to prevent.
    branch
 6. Commit in conventional form: type, scope, one-line summary, then why
    → **verify:** the summary reads as what changed, not as what you did today
-7. `primeskills-run may push`, then push. Push is its own rung and a commit
+7. Resolve the required proof through `verify` against the commit being pushed.
+   `primeskills-run may push`, then push. Push is its own rung and a commit
    mandate never implies it. On a one-use rung (migrate, deploy, rollback,
    delete, clear) check ahead with `may <rung> --peek`, which spends nothing,
    and call plain `may` at the moment of the act — that one spends

@@ -27,7 +27,7 @@ anyone who can push to a branch write the next agent's opening context.
     primeskills-run note verify "pytest -q: 1119 passed, exit 0"
     primeskills-run fail "export renders 4 pages"     # exits 3 on the third
     primeskills-run clear "export renders 4 pages"
-    primeskills-run check verify                      # exits 2 when stale
+    primeskills-run check verify                      # exits 2 when stale or failed
     PRIMESKILLS_CHAIN_STATE=1 primeskills-run may push # stale verify blocks land
     primeskills-run ship --expect "0 failed" -- make test  # prove + record + ladder
     primeskills-run show
@@ -818,12 +818,15 @@ def cmd_chain(path, flow):
     print(f"# цепочка {flow}: " + " -> ".join(calls))
     worst = 0
     for c in calls:
-        hits = [e for e in entries if e.get("stage") == c]
+        hits = stage_evidence(entries, c, commit, digest)
         if not hits:
             print(f"{c}: ничего не записано — шаг не выполнялся")
             worst = max(worst, 1)
         elif why := unbound(entries, hits[-1]):
             print(f"{c}: UNBOUND — {why}")
+            worst = max(worst, 2)
+        elif c == "verify" and hits[-1]["stage"] == "verify-fail":
+            print(f"{c}: FAIL — {hits[-1]['text']}")
             worst = max(worst, 2)
         elif hits[-1]["commit"] == commit and hits[-1]["state"] == digest:
             print(f"{c}: current — {hits[-1]['text'][:80]}")
@@ -864,6 +867,13 @@ def unbound(notes, last):
     return None
 
 
+def stage_evidence(notes, stage, commit, digest):
+    """Include failed proof only for the tree that was tested."""
+    return [entry for entry in notes if entry.get("stage") == stage or (
+        stage == "verify" and entry.get("stage") == "verify-fail"
+        and (entry["commit"], entry["state"]) == (commit, digest))]
+
+
 def cmd_check(path, argv):
     """Is the newest record for this stage still about the tree in front of us?"""
     if not argv:
@@ -872,7 +882,8 @@ def cmd_check(path, argv):
         return cmd_chain(path, argv[0])
     stage = argv[0]
     notes = [e for e in read(path, strict=True) if e.get("kind") == "note"]
-    hits = [e for e in notes if e.get("stage") == stage]
+    commit, digest = state_digest()
+    hits = stage_evidence(notes, stage, commit, digest)
     if not hits:
         print(f"{stage}: nothing recorded")
         return 1
@@ -882,7 +893,9 @@ def cmd_check(path, argv):
         print(f"{stage}: UNBOUND — {why}. Record `{stage}-start` before the "
               f"pass, review, then record the verdict.")
         return 3
-    commit, digest = state_digest()
+    if stage == "verify" and last["stage"] == "verify-fail":
+        print(f"{stage}: FAIL — {last['text']}")
+        return 2
     if last["commit"] == commit and last["state"] == digest:
         print(f"{stage}: current — {last['text']}")
         return 0
@@ -900,8 +913,8 @@ def cmd_ship(path, argv):
     stand open. Each was one forgotten piece of a longer cycle, and a proof
     that was run but not recorded does not exist for the next gate.
 
-    A red run records nothing: evidence of failure belongs to G12 (`fail`),
-    not to the stage every later gate reads as green.
+    A failed verify records verify-fail against the tested state.
+    G12's attempt counter still belongs to `fail`.
 
     With `--commit "<message>"` the rot window closes entirely: prove the
     working tree, commit what is already staged, re-prove against the new
@@ -929,7 +942,10 @@ def cmd_ship(path, argv):
     cmd = argv[1:]
 
     def prove():
-        p = subprocess.run(cmd, capture_output=True, text=True)
+        try:
+            p = subprocess.run(cmd, capture_output=True, text=True)
+        except OSError as exc:
+            return f"test command did not start: {exc}", "(no output)"
         output = p.stdout + p.stderr
         lines = output.strip().splitlines()
         summary = (lines[-1] if lines else "(no output)")[:160]
@@ -939,12 +955,24 @@ def cmd_ship(path, argv):
             return f"--expect {expect!r} not found in the output", summary
         return None, summary
 
-    problem, summary = prove()
+    def run_proof(tested_state):
+        problem, summary = prove()
+        if not problem and tested_state != state_digest():
+            problem = "the tree changed during verification"
+        if problem and stage == "verify":
+            append(path, {"kind": "note", "stage": "verify-fail",
+                          "text": f"{' '.join(cmd)} — {problem}"},
+                   verified_state=tested_state)
+        return problem, summary
+
+    tested_state = state_digest()
+    problem, summary = run_proof(tested_state)
     if problem:
-        print(f"ship: {problem} — not recorded:\n{summary}")
+        print(f"ship: {problem} — PASS not recorded:\n{summary}")
         return 1
     e = append(path, {"kind": "note", "stage": stage,
-                      "text": f"{' '.join(cmd)} — tail: {summary}"})
+                      "text": f"{' '.join(cmd)} — tail: {summary}"},
+               verified_state=tested_state)
     print(f"{stage} recorded against {e['commit'][:8]}+{e['state']}")
     print(f"{summary} (exit 0)")
 
@@ -954,11 +982,9 @@ def cmd_ship(path, argv):
         if c.returncode != 0:
             sys.exit(f"ship --commit: git commit отказал:\n{c.stderr.strip()}")
         committed_state = state_digest()
-        problem, summary2 = prove()
-        if not problem and committed_state != state_digest():
-            problem = "the tree changed during verification"
+        problem, summary2 = run_proof(committed_state)
         if problem:
-            print(f"ship --commit: {problem} after commit — not recorded. "
+            print(f"ship --commit: {problem} after commit — PASS not recorded. "
                   f"The commit was kept.\n{summary2}")
             return 1
         e2 = append(path, {"kind": "note", "stage": stage,

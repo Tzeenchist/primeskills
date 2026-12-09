@@ -28,9 +28,9 @@ planning gate does not apply (G2). Not for exploration — that is `brief`.
    what is already dirty and whose it is, and find the project's real commands
    → **verify:** you can name the test command and you have not claimed
    someone else's uncommitted work
-2. Before executing someone else's change, call `vet`, then require current
-   `primeskills-run check vet`; without it, use a sandbox or obtain the user's
-   trust → **verify:** review precedes execution; trust boundary is named
+2. Before executing someone else's change, resolve the review through `vet`.
+   Respect blocking findings. Without a current verdict for that diff, use a
+   sandbox or obtain the user's trust → **verify:** the trust boundary is named
 3. Resolve what the suite will touch before running it — database, cache,
    directories — and print each one (G8) → **verify:** every named target is a
    test target you can point at, not a working or dev store
