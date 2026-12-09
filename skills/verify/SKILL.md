@@ -32,11 +32,12 @@ pushing, and before handing work to another agent.
    sandbox or obtain the user's trust → **verify:** the trust boundary is named
 2. Resolve the target the run will act on — database, schema, directory — and
    print it → **verify:** it is the isolated one, not the working store (G8)
-3. Name the required command and coverage → **verify:** they test the claim
-4. Read `primeskills-run check verify`. Reuse a current PASS only for the
-   required command, coverage, and run conditions, with no known later FAIL.
-   Missing, stale, or insufficient proof means run the required check. If the
-   journal is unreadable, stop and report the error
+3. Decide coverage. Require the full suite for named risks or a
+   repository/release gate → **verify:** the commands cover the claim
+4. Read `primeskills-run check verify`. Reuse a current PASS covering the claim
+   under the required conditions, with no known later FAIL. Run only checks
+   still missing proof. For fresh runs, run affected checks first if needed.
+   If the journal is unreadable, stop and report the error
    → **verify:** cite the matching record or the new run
 5. Read the exit code and success signal → **verify:** both show PASS, any
    reported counts match, and the tested inputs stayed unchanged
@@ -53,8 +54,7 @@ pushing, and before handing work to another agent.
    code's user sees → **verify:** an assertion fails; a green mutant names the
    missing test or why it is equivalent; a build or import error kills
    nothing; no new test passes against empty functions
-8. Run affected checks first. For named risks or a repository/release gate,
-   require full-suite evidence via step 4 → **verify:** name each run and gaps
+8. Account for all required coverage → **verify:** cite each run and any gaps
 9. Kill spawned processes, remove temp artifacts → **verify:** none left behind
 
 ## Stop conditions
@@ -64,9 +64,11 @@ pushing, and before handing work to another agent.
   Say that rather than calling the fix verified.
 - Three runs, three failures, same error: restore a required snapshot; otherwise
   state the tree's condition, then report and ask (G12).
+
 ## Output
 `PASS` or `FAIL`, command, conditions, exit code, counts, and failing test names.
 For a fresh PASS, `primeskills-run note verify "<command>: <coverage>, <conditions>, <signal>, exit 0"`.
+For a failed check on unchanged inputs, record `primeskills-run note verify-fail "<command>: <reason>"`.
 For reused evidence, cite the original record.
 
 ## References

@@ -141,8 +141,7 @@ def main():
         if code != 0:
             failures.append(f"повторный verify не открыл land: {code}\n{out}")
 
-        # ship: one call proves, records and answers for the ladder. A red run
-        # records nothing -- evidence of failure is G12's job, not a green note.
+        # ship: a failed verification invalidates earlier proof at this state.
         checks += 1
         code, out = run(repo, "ship", "--expect", "0 failed", "--",
                         sys.executable, "-c", "print('3 checks, 0 failed')")
@@ -156,8 +155,49 @@ def main():
         checks += 1
         code, out = run(repo, "ship", "--expect", "0 failed", "--",
                         sys.executable, "-c", "raise SystemExit(1)")
-        if code == 0 or "not recorded" not in out:
-            failures.append(f"ship красного прогона записал: exit {code}\n{out}")
+        if code != 1 or "PASS not recorded" not in out:
+            failures.append(f"ship не сообщил о красном прогоне: exit {code}\n{out}")
+        checks += 1
+        code, out = run(repo, "check", "verify")
+        if code != 2 or "FAIL" not in out or "exited 1" not in out:
+            failures.append(f"красный ship оставил старый PASS: exit {code}\n{out}")
+        checks += 1
+        code, out = run(repo, "may", "push", chain_state=True)
+        if code != 2 or "FAIL" not in out:
+            failures.append(f"красный ship пропустил push: exit {code}\n{out}")
+        checks += 1
+        code, out = run(repo, "check", "close", "--chain")
+        if code != 2 or "verify: FAIL" not in out:
+            failures.append(f"цепочка не показала красный verify: {code}\n{out}")
+
+        checks += 1
+        run(repo, "note", "verify", "fresh full PASS")
+        code, out = run(repo, "may", "push", chain_state=True)
+        if code != 0 or "fresh full PASS" not in out:
+            failures.append(f"новый PASS не открыл push: {code}\n{out}")
+        checks += 1
+        seed = repo / "seed.txt"
+        previous = seed.read_bytes()
+        seed.write_text("different tested state\n", encoding="utf-8")
+        run(repo, "note", "verify-fail", "isolated run failed")
+        code, out = run(repo, "check", "verify")
+        if code != 2 or "FAIL" not in out:
+            failures.append(f"ручной FAIL не виден на своём состоянии: {code}\n{out}")
+        checks += 1
+        seed.write_bytes(previous)
+        code, out = run(repo, "check", "verify")
+        if code != 0 or "fresh full PASS" not in out:
+            failures.append(f"FAIL другого состояния отменил подходящий PASS: {code}\n{out}")
+
+        checks += 1
+        code, out = run(repo, "ship", "--expect", "0 failed", "--",
+                        sys.executable, "-c", "print('incomplete proof')")
+        if code != 1 or "not found" not in out:
+            failures.append(f"ship принял прогон без сигнала: {code}\n{out}")
+        checks += 1
+        code, out = run(repo, "check", "verify")
+        if code != 2 or "FAIL" not in out:
+            failures.append(f"отсутствие сигнала оставило старый PASS: {code}\n{out}")
 
         # ship --commit closes the rot window: prove the tree, commit what is
         # staged, re-prove against the commit and re-bind the note to it.
@@ -187,7 +227,7 @@ def main():
         if code == 0 or "в индексе пусто" not in out:
             failures.append(f"ship --commit без staged прошёл: exit {code}\n{out}")
 
-        # A failed proof or a changed tree must leave the pre-commit note stale.
+        # A failed post-commit proof blocks the tested state.
         for reason, second_exit, second_output, change_tree, diagnostic in (
             ("test exit 7", 7, "4 checks, 0 failed", False, "test command exited 7"),
             ("missing success signal", 0, "verification output incomplete", False,
@@ -222,7 +262,8 @@ def main():
                 failures.append(f"ship --commit ({reason}): exit {code}, commit {commit}\n{out}")
             check_code, checked = run(repo, "check", "verify")
             checks += 1
-            if check_code != 2 or "STALE" not in checked:
+            expected = "STALE" if change_tree else "FAIL"
+            if check_code != 2 or expected not in checked:
                 failures.append(f"ship --commit ({reason}) оставил актуальное verify: "
                                 f"exit {check_code}\n{checked}")
 
