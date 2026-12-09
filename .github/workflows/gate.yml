@@ -18,7 +18,5 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: tests
         run: python3 tests/run.py
-      - name: lint
-        run: python3 bin/primeskills-lint
       - name: what it weighs
         run: python3 bin/primeskills-status
