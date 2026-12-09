@@ -16,12 +16,20 @@ python3 bin/primeskills-install claude --apply   # только один аге�
 |---|---|---|
 | Claude Code | `~/.claude/skills/<имя>/` | настоящий каталог, файлы внутри — симлинки (так же ставится gstack; иначе `ref/` не виден) |
 | Codex | `~/.codex/skills/<имя>` | симлинк на каталог |
+| FreeHand | `$FREEHAND_HOME/skills/<имя>` или `~/.freehand/skills/<имя>` | симлинк на каталог; core в `AGENTS.md` того же профиля |
 | OpenCode | `~/.config/opencode/skills/<имя>` | симлинк на каталог |
 | Kimi | `extra_skill_dirs` в `~/.kimi-code/config.toml` | симлинки не нужны, достаточно пути |
 | Oh My Pi (`omp`) | `$PI_CODING_AGENT_DIR/skills/<имя>` или `~/.omp/agent/skills/<имя>` | симлинк на каталог; core в `AGENTS.md` того же agent dir |
 | Qoder | `~/.qoder/skills/<имя>` | симлинк на каталог; core в `~/.qoder/AGENTS.md`, команды в `~/.qoder/commands/`, сторож в `~/.qoder/settings.json` |
 
 ### Откуда каждый хост берёт скиллы
+
+FreeHand. После первого запуска агента выполни
+`python3 bin/primeskills-install freehand --apply`, затем `freehand skills`.
+FreeHand сам добавляет `/<навык>` в меню. Для headless-вызова передай задачу
+через `freehand -p "<промпт>"`. Команды оболочки выполняются с правами
+пользователя, поэтому ролевая изоляция держится на тексте правил.
+См. [документацию FreeHand](https://github.com/microsoft/FreeHand/blob/main/docs/usage.md#skills).
 
 Записано 2026-08-18 по документации Kimi, а не по догадкам: у Kimi **пять**
 источников, и `extra_skill_dirs` — только один из них.
