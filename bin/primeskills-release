@@ -63,7 +63,13 @@ ROOT = Path(__file__).resolve().parent.parent
 # destroyed the install on 2026-09-11 -- has nothing to install. Calls run
 # `cline -P zai-coding-plan -m glm-5.3-flash -y "…" < /dev/null`: plain
 # `cline "…"` starts in act mode with every tool auto-approved.
-HOSTS = ("claude", "codex", "opencode", "omp", "qoder", "kilo", "cline")
+# 2026-12-09, by the owner's decision: qoder leaves, for 0.23.8. Three live
+# calls failed for three reasons: GigaChat-3-Pro twice answered beside the
+# skill text (once after loading one skill of seven, once after claiming all
+# seven), and Qwen3.8-Flash answered `403` with a pricing link. Like kimi, the
+# host keeps its place in KNOWN_HOSTS and returns with a live call, never by
+# an edit.
+HOSTS = ("claude", "codex", "opencode", "omp", "kilo", "cline")
 
 # Every host name the set knows, demanded or not. Two different questions were
 # being answered by one list: which pairs the gate demands, and which words in a
