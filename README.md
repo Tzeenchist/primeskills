@@ -35,7 +35,7 @@ does. A skill's full text loads only when that skill is needed.
 ```
 always in context        525 words for all 33 skills
 shared rules             3 185 words, once per session
-one skill call           3 992 … 4 469 words
+one skill call           4 014 … 4 472 words
 ```
 
 **The ceiling on one skill call is 4 700 words** (rule C3), and a check holds

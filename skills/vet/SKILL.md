@@ -12,21 +12,19 @@ refs:
 # Vet
 
 ## Trigger
-A diff ready to merge, after `verify` reports PASS. Reviews the change,
-not the running system — that is `probe`.
+A diff ready after `verify` passes, or a required review before executing
+someone else's change. The running system belongs to `probe`.
 
 ## Invariants
-- Approve a change that improves the codebase, even if you would have written
-  it differently. Perfect is not the bar; better is.
-- Every axis gets an answer. "Nothing found" is an answer; silence is not.
-- A finding names a file and a line; without them it is a mood.
-- You read and report. Fixing is `build`.
+- Judge improvement over the existing code. Answer every axis.
+- Anchor findings by file and line. Fixes belong to `build`.
 
 ## Procedure
-1. Record `primeskills-run note vet-start "<base>"` before reading: the
-   verdict counts only for the tree the pass began on. Read the whole change —
-   `git diff <base>...HEAD` plus staged and unstaged (G17) — and state what it
-   is meant to do
+1. Resolve the base SHA. Read `primeskills-run check vet`. For a current
+   verdict for that SHA and scope, return it with any blockers.
+   If the journal is unreadable, stop and report the error. Otherwise, when
+   evidence is missing or mismatched, record `primeskills-run note vet-start "<base SHA>"`
+   and read `git diff <base SHA>...HEAD` plus staged and unstaged (G17)
    → **verify:** your statement matches the plan or commit message, or you say
    it does not
 2. Scan for secrets first: keys, tokens, passwords, `.env` files, real
@@ -69,9 +67,10 @@ not the running system — that is `probe`.
 - Too large to review honestly: say so, ask for parts.
 
 ## Output
-Findings as sorted in step 9, each with the failure it causes. Then a verdict:
-merge, merge after the blocking ones, or
-rework — recorded with `primeskills-run note vet "<verdict>"`.
+Findings and verdict: merge, merge after the blocking ones, or rework.
+For a fresh review, record `primeskills-run note vet "<verdict>; base <SHA>; <scope>"`.
+Confirm it with `primeskills-run check vet`; a stale or unbound review cannot stand.
+For a reused verdict, cite the original record.
 
 ## References
 `ref/security.md` — the step-5 checklist.

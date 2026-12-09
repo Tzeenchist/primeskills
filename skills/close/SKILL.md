@@ -22,23 +22,16 @@ see, and nobody asked for them just because the code compiles.
   on the pull request.
 
 ## Procedure
-1. If the change came from someone else, `vet` runs **first** and
-   `primeskills-run check vet` must be current before the suite
-   → **verify:** the diff is reviewed before anything from it is
-   executed. Collecting tests imports the application, so a payload in any
-   imported module runs before a single test does; reading test files is not
-   enough
+1. For someone else's change, resolve the review through `vet` first and
+   apply its verdict before executing anything. Test collection can execute
+   application code → **verify:** a current review covers the diff
 2. Still someone else's code after review, and no sandbox to run it in: stop
    and say so → **verify:** you name what you did not run and why. A suite
    without a sandbox is trust, and trust is the user's to give
-3. Run `primeskills-run check verify`. Reuse a current PASS only if the
-   record shows the required command, coverage, and applicable run conditions.
-   If evidence is missing, stale, insufficient, or superseded by a known
-   failure, call `verify`. If the journal is unreadable, stop and report the
-   error → **verify:** a named current PASS with exit code and counts, or a
-   reported blocker
-4. Call `vet`, unless step 1 already did → **verify:** findings sorted, verdict
-   stated
+3. Use `verify` to resolve the required test evidence
+   → **verify:** a named current PASS with exit code and counts
+4. Resolve the review through `vet` if step 1 has no current verdict for this
+   diff → **verify:** findings sorted, verdict stated
 5. On a blocking finding, return to `build`, then restart at 1 → **verify:** the
    finding is struck once fixed, not carried (G6)
 6. Call `probe` if the change touches a running interface → **verify:** it

@@ -17,7 +17,7 @@ opened; this handles what someone else said after.
 - Every comment gets an answer, including the declined ones. Silence reads as
   agreement, and the reviewer re-reads the diff to find out what happened.
 - Rework is a change like any other: smallest radius that answers the comment
-  (P3), and the suite runs before the push.
+  (P3), with a current full-suite PASS before the push.
 - If the change moved, the pull request description that no longer describes it
   is a second defect, not a formality.
 
@@ -32,7 +32,8 @@ opened; this handles what someone else said after.
 4. Rework the accepted ones, grouped by theme, one commit per theme, each
    behind `primeskills-run may commit` → **verify:** the rung is open, and
    every changed line traces to a comment you can name
-5. Call `verify` on the full suite → **verify:** PASS, recorded with
+5. Use `verify` to resolve full-suite evidence for the final commit
+   → **verify:** current full-suite PASS, cited in
    `primeskills-run note revise "<result>"`
 6. `primeskills-run may push`, then push and answer each thread with the
    commit that addresses it. An open pull request does not carry a standing

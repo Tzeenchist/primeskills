@@ -18,12 +18,14 @@ engineer's: is this worth building?
 - You may not edit anything, including the plan. You report.
 
 ## Procedure
-1. Ask what the user is actually trying to achieve, behind the feature they
-   asked for → **verify:** you can state it without naming the feature
+1. Read the goal in the approved brief or the user's confirmed decisions.
+   Ask only if a gap or conflict could change the review
+   → **verify:** you can state the goal without naming the feature
 2. Ask what could be dropped and still deliver that → **verify:** you name a
    specific candidate, not "some parts"
-3. Ask how anyone will know it worked → **verify:** the answer is observable
-   after shipping, not an intention
+3. Check the agreed success criterion. Ask only if it is missing, unclear
+   enough to change a finding, or no longer fits the plan
+   → **verify:** the criterion is observable after shipping
 4. Ask what happens if this is not built at all → **verify:** the cost is
    concrete
 5. Ask what the smallest version that a real user would use looks like
