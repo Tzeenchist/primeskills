@@ -93,11 +93,14 @@ def main():
         # 2026-10-27: cline returns too (PS-081) -- reinstalled at 3.0.74, the
         # latest, so its self-update has nothing to install; GLM-5.3 Flash on
         # zai-coding-plan; a live call loaded five skills through its skill tool.
-        if set(mod.HOSTS) != {"claude", "codex", "opencode", "omp", "qoder", "kilo", "cline"}:
-            failures.append(f"HOSTS не покрывает семь хостов: {mod.HOSTS}")
-        # Returning kimi is a decision with a live call behind it, never a
-        # slip. This guard goes when it comes back (PS-089).
-        for host in ("kimi",):
+        # 2026-12-09: qoder dropped by the owner's decision -- three live calls
+        # for 0.23.8 failed (GigaChat-3-Pro answered beside the skill text
+        # twice, Qwen3.8-Flash returned 403). It comes back with a live call.
+        if set(mod.HOSTS) != {"claude", "codex", "opencode", "omp", "kilo", "cline"}:
+            failures.append(f"HOSTS не покрывает шесть хостов: {mod.HOSTS}")
+        # Returning kimi or qoder is a decision with a live call behind it,
+        # never a slip. Each name leaves this guard when it comes back (PS-089).
+        for host in ("kimi", "qoder"):
             if host in mod.HOSTS:
                 failures.append(f"{host} вернулся в HOSTS — это решение, а не правка")
 
@@ -166,7 +169,7 @@ def main():
                 f"запись {utc} сделана позже тега {tag_at}, а гейт счёл её "
                 f"протухшей — время сравнивается строками")
 
-        # These fixtures pair `qoder` with `claude`, both demanded. The case that
+        # These fixtures pair `kilo` with `claude`, both demanded. The case that
         # matters more is a host the gate no longer demands named beside one it
         # does -- covered below, because PS-081 broke exactly that and twelve
         # green suites said nothing.
@@ -176,7 +179,7 @@ def main():
         # another is the natural thing to write. Structured fields settle it.
         checks += 1
         one = [json.dumps({"kind": "note", "stage": "livecall",
-                           "text": "new: checked in qoder; only Claude Code arms hooks",
+                           "text": "new: checked in kilo; only Claude Code arms hooks",
                            "ts": "2099-01-01T00:00:00+00:00"})]
         (run_dir / name).write_text("\n".join(one) + "\n", encoding="utf-8")
         missing = mod.missing_livecalls(at)
@@ -186,7 +189,7 @@ def main():
         # a note naming two hosts is ambiguous and closes neither: which one
         # it is about is exactly what the text cannot say
         checks += 1
-        if ("new", "qoder") not in missing:
+        if ("new", "kilo") not in missing:
             failures.append("двусмысленная заметка закрыла пару по первому "
                             "попавшемуся имени хоста")
 
@@ -197,11 +200,11 @@ def main():
         # is judged against every host the set knows, demanded or not.
         checks += 1
         across = [json.dumps({"kind": "note", "stage": "livecall",
-                              "text": "new: прогнано в cline, там же отказ; заодно qoder",
+                              "text": "new: прогнано в qoder, там же отказ; заодно kilo",
                               "ts": "2099-01-01T00:00:00+00:00"})]
         (run_dir / name).write_text("\n".join(across) + "\n", encoding="utf-8")
-        if ("new", "qoder") not in mod.missing_livecalls(at):
-            failures.append("заметка про прогон в cline закрыла пару qoder — "
+        if ("new", "kilo") not in mod.missing_livecalls(at):
+            failures.append("заметка про прогон в qoder закрыла пару kilo — "
                             "имя вне HOSTS перестало создавать двусмысленность")
 
         # The name list the gate demands from and the name list it recognises are
@@ -216,10 +219,10 @@ def main():
         # before the fields existed were not ambiguous
         checks += 1
         plain = [json.dumps({"kind": "note", "stage": "livecall",
-                             "text": "new: menu opened in qoder, choice lands",
+                             "text": "new: menu opened in kilo, choice lands",
                              "ts": "2099-01-01T00:00:00+00:00"})]
         (run_dir / name).write_text("\n".join(plain) + "\n", encoding="utf-8")
-        if ("new", "qoder") in mod.missing_livecalls(at):
+        if ("new", "kilo") in mod.missing_livecalls(at):
             failures.append("однозначная старая заметка перестала считаться")
 
         # A short host name must still be a token. OMP occurs inside ordinary
@@ -227,11 +230,11 @@ def main():
         # turn a single-host legacy note into an ambiguous two-host note.
         checks += 1
         boundary = [json.dumps({"kind": "note", "stage": "livecall",
-                                "text": "new: prompt completed in qoder",
+                                "text": "new: prompt completed in kilo",
                                 "ts": "2099-01-01T00:00:00+00:00"})]
         (run_dir / name).write_text("\n".join(boundary) + "\n", encoding="utf-8")
-        if ("new", "qoder") in mod.missing_livecalls(at):
-            failures.append("omp внутри prompt/completed сделал заметку про qoder двусмысленной")
+        if ("new", "kilo") in mod.missing_livecalls(at):
+            failures.append("omp внутри prompt/completed сделал заметку про kilo двусмысленной")
 
         # fields win over text: the same note, addressed properly
         checks += 1
@@ -244,7 +247,7 @@ def main():
         if ("new", "claude") in missing:
             failures.append("запись с полями skill/host не закрыла свою пару")
         checks += 1
-        if ("new", "qoder") not in missing:
+        if ("new", "kilo") not in missing:
             failures.append("запись с полями закрыла чужую пару")
 
         # PS-059, second facet. `since` came from the tag, so a call made
