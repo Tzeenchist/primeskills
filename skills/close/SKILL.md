@@ -31,7 +31,12 @@ see, and nobody asked for them just because the code compiles.
 2. Still someone else's code after review, and no sandbox to run it in: stop
    and say so → **verify:** you name what you did not run and why. A suite
    without a sandbox is trust, and trust is the user's to give
-3. Call `verify` → **verify:** PASS with exit code and counts
+3. Run `primeskills-run check verify`. Reuse a current PASS only if the
+   record shows the required command, coverage, and applicable run conditions.
+   If evidence is missing, stale, insufficient, or superseded by a known
+   failure, call `verify`. If the journal is unreadable, stop and report the
+   error → **verify:** a named current PASS with exit code and counts, or a
+   reported blocker
 4. Call `vet`, unless step 1 already did → **verify:** findings sorted, verdict
    stated
 5. On a blocking finding, return to `build`, then restart at 1 → **verify:** the
