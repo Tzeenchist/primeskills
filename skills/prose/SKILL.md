@@ -1,6 +1,6 @@
 ---
 name: prose
-description: Use before text leaves the building, to strip machine tells without flattening the writing
+description: Use to draft articles from facts or strip machine tells from text before publication
 budget: 650
 role: write
 refs:
@@ -13,65 +13,67 @@ refs:
 # Prose
 
 ## Trigger
-Text a stranger will read: a cover letter, a README, a landing page, a pull
-request description, anything published. Not for chat, not for commit messages,
-not for code comments.
+Draft public text from a brief or edit an existing article, email, README,
+landing page or pull request description. Exclude chats, commit messages
+and code comments.
 
 ## Invariants
-- This strips tells, never authorship. Where a text carries a declaration of
-  who wrote it — an application, coursework, a review, anything a reader will
-  judge as a person's own — say so and stop: making machine-written text read
-  as human is exactly what such a declaration exists to prevent. Editing your
-  own writing, a README, release notes or a report is the case this is for.
-- The frequencies in `ref/tells.md` are the author's rules of thumb, not
-  measured human norms. Use them to notice a pattern, never to certify that a
-  text passes as human.
-- This is a filter, not a rewrite. Remove the tic and leave the argument, the
-  voice and the rhythm exactly as they were. A pass that also improves the
-  writing has destroyed the evidence of what was wrong with it.
-- **Frequency is the tell, not presence.** One "not X, but Y" is a rhetorical
-  device; six in a page is machinery. Count before you cut, and cut down to a
-  human rate rather than to zero.
-- Tells are language-specific. A rule imported from English prose applied to
-  Russian text removes correct writing — see `ref/tells.md`, and the em dash
-  above all.
+- Stop and explain if authorship is being attested, including applications,
+  coursework and reviews judged as someone's own. Never disguise authorship.
+- Frequencies are editorial heuristics. Never certify a text as human.
+- Edit locally. Preserve the author's voice, argument, uncertainty and rhythm.
+  Draft from scratch only when asked. Never invent experience, a quotation,
+  a measurement, or an anecdote to sound personal.
+- One instance is never a frequency problem. Keep the strongest example
+  even in a run of repeats.
+- Use keyboard punctuation by default, print typography on request.
+  Formatting is independent of language-specific frequency rules.
 - What you cannot check by reading, do not claim. The mechanical pass finds
   patterns; whether the text sounds like a person is a judgement, and you say
   which of the two produced each edit.
 
 ## Procedure
-1. Read the whole text once before touching anything → **verify:** you can
-   state its argument in one sentence, and you know who reads it
-2. Identify the language and load the matching column of `ref/tells.md`
-   → **verify:** you say which language rules you are applying
-3. Mechanical pass: grep each pattern, count hits, record the rate per
-   thousand words, the unit `ref/tells.md` uses, discounting hits inside
-   quotations, titles and examples → **verify:** you have counts, not impressions
-4. Cut only what exceeds a human rate, sparing what `ref/keep.md` protects and
-   keeping the strongest instance of each pattern → **verify:** for every cut
-   you can name the pattern and the count that justified it
-5. Structural pass by eye: paragraphs of equal length, every section ending on
-   a punchy line, triples everywhere, headings that announce instead of naming
-   → **verify:** you quote the passage, not the category
-6. Read the result aloud against the original → **verify:** the argument is
-   unchanged, and you can point to nothing you improved beyond the brief
-7. Check the result against the source for anything the edit introduced: a
-   fact, name, number, date, or citation absent from the original
-   → **verify:** you list what you added, or state that the list is empty
-8. Report: what was cut, at what count, and what you deliberately left
-   → **verify:** the list of what you left is not empty, or you say why
+1. Read the entire source. Choose edit for an existing text, draft for
+   supplied facts and a request to write. Ask for any essential missing fact
+   → **verify:** name the reader, purpose, source and mode
+2. Read `ref/keep.md` and the matching language in `ref/tells.md`
+   → **verify:** name the language, formatting mode and protected spans
+3. In draft mode, lead with the event, decision or reader's next action.
+   Use the chosen punctuation from the first line. Follow the supplied
+   voice sample if present. End where the information ends. Keep this
+   first draft for comparison → **verify:** trace every claim to the brief
+4. Run `bin/prose.py` as described in `ref/tells.md`. Count contextual
+   patterns separately by reading. Exclude quotations, titles, examples
+   and code from both hits and word totals → **verify:** report counts
+   and rates per thousand eligible words
+5. Review repeats above their threshold, sparing what `ref/keep.md` protects
+   → **verify:** each frequency cut has a count and a reason
+6. Follow the meaning checks in `ref/tells.md` independently of frequency.
+   Compare claims with evidence, introductions with conclusions, adjacent
+   paragraphs with each other. Preserve functional repetition
+   → **verify:** quote each suspect passage and state what its removal costs
+7. Read aloud against the source. Compare names, numbers, dates,
+   citations, conditions, certainty and causal links
+   → **verify:** no unsupported additions or lost qualifications
+8. Review the proposed `text`, then run the same command with `--check`
+   on the final text including all editorial changes. Compare the original
+   and final `before` counts. Each `after` covers formatting alone.
+   Exit 1 means pending changes or unresolved symbols. Inspect them,
+   preserve meaningful exceptions with `--keep`, and repeat. For exit 2
+   correct the arguments or UTF-8 input. If unavailable, report the check
+   as unverified → **verify:** exit 0, unchanged text,
+   no pending symbols, and a reason for each exception
 
 ## Stop conditions
 - The text is not yours and the author has not asked for edits: report the
   counts and hand them over.
 - Cutting a pattern would change the meaning: stop, report, let the author
   choose. A tell that carries an argument is no longer only a tell.
-- The whole draft is machine-shaped, not a few patterns: say so plainly. This
-  skill files off serial numbers; it does not write a new draft.
+- If an edit needs a complete rewrite, explain why and ask first.
 
 ## Output
-Counts per pattern before and after, the edited text, and an explicit list of
-patterns you left in place with the reason.
+Give the publishable text first. Keep the report separate, with counts
+before and after, changes, and deliberate exceptions with reasons.
 
 ## References
 `ref/tells.md` — the patterns, per language, with the counts that matter.
