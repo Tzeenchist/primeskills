@@ -200,7 +200,7 @@ their place too — `/baby` and `/prose` are among the most used here:
 
 # keep the session honest
 /fence        guards on destructive commands and stray edits
-/prose        strip machine tells without flattening the writing
+/prose        draft from facts or edit public text while preserving the author's voice
 /primeskills  print the guide to this set
 ```
 <!-- skills:end -->
@@ -237,6 +237,6 @@ line by line in `docs/SKILL-SOURCES.md`.
 `CHANGELOG.md` — what changed. `PLAN.md` — the intent and the principles.
 `docs/SKILL-FORMAT.md` — the skill format and the linter rules.
 `docs/RULE-COVERAGE.md` — which rule is held by what: a machine check or an
-honestly-named insurance policy. `TODOS.md` — the queue. Version 0.23.9: the set
+honestly-named insurance policy. `TODOS.md` — the queue. Version 0.24.0: the set
 works, but it has not yet proved itself by measurement on live tasks, and
 `PS-009` says in advance at which numbers it gets folded back.
