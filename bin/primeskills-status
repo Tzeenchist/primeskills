@@ -34,6 +34,8 @@ SUPPORT = [
      "profile syntax correct; sandbox unusable here — advisory only"),
     ("FreeHand", "skills + core pointer in AGENTS.md under FREEHAND_HOME (default ~/.freehand)",
      "bash runs with user permissions — advisory only"),
+    ("Google Antigravity CLI (agy)", "CLI skills + core pointer in ~/.gemini/config/AGENTS.md",
+     "native /<skill> commands; role restrictions are advisory"),
     ("OpenCode", "skills + core in instructions + prime-analyst profile",
      "edit/write denied; shell is a separate channel — advisory"),
     ("Kimi", "extra_skill_dirs + core pointer + prime-analyst profile",

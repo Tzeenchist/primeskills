@@ -60,6 +60,8 @@ TARGETS = {
     "claude": HOME / ".claude" / "skills",
     "codex": HOME / ".codex" / "skills",
     "freehand": FREEHAND_HOME / "skills",
+    # Only the CLI profile identifies agy. The other skill roots are shared.
+    "agy": HOME / ".gemini" / "antigravity-cli" / "skills",
     "opencode": HOME / ".config" / "opencode" / "skills",
     "omp": OMP_AGENT_DIR / "skills",
     "cline": HOME / ".cline" / "skills",
@@ -129,6 +131,8 @@ ALWAYS_LOADED = {
     "claude": HOME / ".claude" / "CLAUDE.md",
     "codex": HOME / ".codex" / "AGENTS.md",
     "freehand": FREEHAND_HOME / "AGENTS.md",
+    # Antigravity reads global rules from config/ on both CLI and App.
+    "agy": HOME / ".gemini" / "config" / "AGENTS.md",
     "kimi": HOME / ".kimi-code" / "AGENTS.md",
     "omp": OMP_AGENT_DIR / "AGENTS.md",
     # Cline reads the cross-tool agents.md standard from ~/.agents (its docs
@@ -1001,8 +1005,7 @@ def unpin(agents, force=False, apply_it=True):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("agents", nargs="*", default=[],
-                    help="claude codex freehand opencode kimi omp cline kilo qoder; "
-                         "empty = all")
+                    help=" ".join(TARGETS) + " kimi; empty = all")
     ap.add_argument("--apply", action="store_true", help="do it (default: print the plan)")
     ap.add_argument("--uninstall", action="store_true")
     ap.add_argument("--pin", metavar="COMMIT",

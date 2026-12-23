@@ -333,6 +333,59 @@ def main():
         if agents.is_file() and "primeskills:begin" in agents.read_text(encoding="utf-8"):
             failures.append("cline: uninstall не снял блок из ~/.agents/AGENTS.md")
 
+    with tempfile.TemporaryDirectory() as home:
+        gemini = Path(home) / ".gemini"
+        host = gemini / "antigravity-cli"
+        rules = gemini / "config" / "AGENTS.md"
+        rules.parent.mkdir(parents=True)
+        rules.write_text("Owner instructions\n", encoding="utf-8")
+        # A shared config directory alone does not mean the CLI is installed.
+        skipped = run(home, "--apply")
+        checks += 1
+        if (skipped.returncode or host.exists()
+                or rules.read_text(encoding="utf-8") != "Owner instructions\n"):
+            failures.append("agy: touched a profile without Antigravity CLI")
+
+        skills = host / "skills"
+        foreign = skills / "local" / "SKILL.md"
+        foreign.parent.mkdir(parents=True)
+        foreign.write_text("Owner skill\n", encoding="utf-8")
+        plan = run(home, "agy")
+        checks += 1
+        if (plan.returncode or str(skills) not in plan.stdout
+                or list(skills.iterdir()) != [foreign.parent]
+                or rules.read_text(encoding="utf-8") != "Owner instructions\n"):
+            failures.append(f"agy: bad dry run: {plan.stdout}{plan.stderr}")
+
+        auto = run(home, "--apply")
+        expected = {p.parent.name for p in ROOT.glob("skills/*/SKILL.md")}
+        checks += 1
+        if auto.returncode or any((skills / n).resolve() != ROOT / "skills" / n
+                                  for n in expected):
+            failures.append("agy: automatic install missed CLI skills")
+        again = run(home, "agy", "--apply")
+        text = rules.read_text(encoding="utf-8")
+        checks += 1
+        if (again.returncode or text.count("<!-- primeskills:begin -->") != 1
+                or any(str(ROOT / "core" / name) not in text
+                       for name in ("PRINCIPLES.md", "GUARDRAILS.md", "OUTPUT.md"))
+                or (host / "commands").exists() or (gemini / "skills").exists()
+                or (rules.parent / "skills").exists()):
+            failures.append("agy: bad core pointer or unexpected shared skills/commands")
+
+        report = subprocess.run([sys.executable, str(ROOT / "bin" / "primeskills-doctor")],
+                                capture_output=True, text=True, env=dict(os.environ, HOME=home))
+        checks += 1
+        if not all(re.search(rf"\[ok  \] agy\s+{field}", report.stdout)
+                   for field in ("skills linked", "core reachable")):
+            failures.append("agy: doctor did not recognize the installation")
+        uninstall = run(home, "agy", "--uninstall", "--apply")
+        checks += 1
+        if (uninstall.returncode or list(skills.iterdir()) != [foreign.parent]
+                or foreign.read_text(encoding="utf-8") != "Owner skill\n"
+                or rules.read_text(encoding="utf-8") != "Owner instructions\n"):
+            failures.append("agy: uninstall did not restore the user's profile")
+
     for relocated in ("", "profiles/reviewer"):
         with tempfile.TemporaryDirectory() as home:
             h = Path(home)

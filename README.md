@@ -17,7 +17,8 @@
 *English · [Русский](README.ru.md)*
 
 Instructions for a coding agent — the kind that writes code when you ask:
-Claude Code, Codex, FreeHand, Kimi Code, OpenCode, Oh My Pi, Cline, Kilo and Qoder. Each one
+Claude Code, Codex, FreeHand, Google Antigravity CLI, Kimi Code, OpenCode,
+Oh My Pi, Cline, Kilo and Qoder. Each one
 covers a single kind of work:
 how to chase a bug to its cause, how to check a change, how to hand work on.
 
@@ -83,6 +84,7 @@ declared in the open: the analytical ones are allowed `WebFetch` and
 | Claude Code | skills + a pointer to the shared rules in `CLAUDE.md`, guards in `settings.json` |
 | Codex | skills + the same shared-rules pointer in `~/.codex/AGENTS.md` |
 | FreeHand | skills + a shared-rules pointer in `AGENTS.md` under `FREEHAND_HOME` (default `~/.freehand`), with native `/<skill>` commands |
+| Google Antigravity CLI (`agy`) | native `/<skill>` commands from `~/.gemini/antigravity-cli/skills/` + a pointer in `~/.gemini/config/AGENTS.md`, shared with the Antigravity App |
 | Kimi Code | `extra_skill_dirs` in the config + a pointer + the `prime-analyst` profile |
 | OpenCode | skills + shared rules in `instructions` + the `prime-analyst` profile + `/<skill>` commands in the menu |
 | Oh My Pi (`omp`) | native skills + a shared-rules pointer in `~/.omp/agent/AGENTS.md` |

@@ -17,12 +17,22 @@ python3 bin/primeskills-install claude --apply   # только один аге�
 | Claude Code | `~/.claude/skills/<имя>/` | настоящий каталог, файлы внутри — симлинки (так же ставится gstack; иначе `ref/` не виден) |
 | Codex | `~/.codex/skills/<имя>` | симлинк на каталог |
 | FreeHand | `$FREEHAND_HOME/skills/<имя>` или `~/.freehand/skills/<имя>` | симлинк на каталог; core в `AGENTS.md` того же профиля |
+| Google Antigravity CLI (`agy`) | `~/.gemini/antigravity-cli/skills/<имя>` | симлинк на каталог, указатель на core в `~/.gemini/config/AGENTS.md` |
 | OpenCode | `~/.config/opencode/skills/<имя>` | симлинк на каталог |
 | Kimi | `extra_skill_dirs` в `~/.kimi-code/config.toml` | симлинки не нужны, достаточно пути |
 | Oh My Pi (`omp`) | `$PI_CODING_AGENT_DIR/skills/<имя>` или `~/.omp/agent/skills/<имя>` | симлинк на каталог; core в `AGENTS.md` того же agent dir |
 | Qoder | `~/.qoder/skills/<имя>` | симлинк на каталог; core в `~/.qoder/AGENTS.md`, команды в `~/.qoder/commands/`, сторож в `~/.qoder/settings.json` |
 
 ### Откуда каждый хост берёт скиллы
+
+Google Antigravity CLI. Запусти `agy` один раз, чтобы появился профиль
+`~/.gemini/antigravity-cli/`. Установщик пропускает хост, пока этого каталога нет.
+Выполни `python3 bin/primeskills-install agy --apply`, открой новый диалог
+и проверь список через `/skills`. CLI сам создаёт [команды навыков](https://antigravity.google/docs/skills/),
+например `/handon`. Из терминала можно вызвать `agy -p "/handon"`.
+Ссылки на навыки видит только CLI. Файл [глобальных правил](https://antigravity.google/docs/rules/)
+читает и приложение Antigravity. Установщик добавляет туда блок между маркерами
+`primeskills:begin` и `primeskills:end`. Ограничения ролей задаёт текст навыка.
 
 FreeHand. После первого запуска агента выполни
 `python3 bin/primeskills-install freehand --apply`, затем `freehand skills`.
