@@ -79,7 +79,7 @@ HOSTS = ("claude", "codex", "opencode", "omp", "kilo", "cline")
 # is judged against this list; what to demand is HOSTS. Dropping a name here
 # reopens the bug, so the test pins every known host.
 KNOWN_HOSTS = ("claude", "codex", "kimi", "opencode", "omp", "cline", "kilo",
-               "qoder", "freehand")
+               "qoder", "freehand", "agy")
 
 
 def git(*args):

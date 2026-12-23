@@ -17,7 +17,8 @@
 *[English](README.md) · Русский*
 
 Набор инструкций для агента-программиста — того, что пишет код по вашей просьбе:
-Claude Code, Codex, FreeHand, Kimi Code, OpenCode, Oh My Pi, Cline, Kilo, Qoder. Каждая инструкция покрывает один род
+Claude Code, Codex, FreeHand, Google Antigravity CLI, Kimi Code, OpenCode,
+Oh My Pi, Cline, Kilo, Qoder. Каждая инструкция покрывает один род
 работы: как искать причину бага, как проверить изменение, как передать работу
 дальше.
 
@@ -86,6 +87,7 @@ Claude Code, Codex, FreeHand, Kimi Code, OpenCode, Oh My Pi, Cline, Kilo, Qoder.
 | Claude Code | навыки + указатель на общие правила в `CLAUDE.md`, ограничители в `settings.json` |
 | Codex | навыки + тот же указатель на общие правила в `~/.codex/AGENTS.md` |
 | FreeHand | навыки + указатель на общие правила в `AGENTS.md` внутри `FREEHAND_HOME` (по умолчанию `~/.freehand`), встроенные команды `/<навык>` |
+| Google Antigravity CLI (`agy`) | встроенные команды `/<навык>` из `~/.gemini/antigravity-cli/skills/` и указатель на правила в `~/.gemini/config/AGENTS.md`, общем с приложением Antigravity |
 | Kimi Code | `extra_skill_dirs` в конфиге + указатель + профиль `prime-analyst` |
 | OpenCode | навыки + общие правила в `instructions` + профиль `prime-analyst` + команды `/<навык>` в меню |
 | Oh My Pi (`omp`) | нативные навыки + указатель на общие правила в `~/.omp/agent/AGENTS.md` |

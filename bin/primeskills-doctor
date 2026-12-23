@@ -323,6 +323,10 @@ def main():
     check_core(r, "codex", HOME / ".codex" / "AGENTS.md", "primeskills:begin")
 
     install = installer()
+    if install.TARGETS["agy"].parent.is_dir():
+        check_skills(r, "agy", install.TARGETS["agy"])
+        check_core(r, "agy", install.ALWAYS_LOADED["agy"], install.BEGIN)
+
     freehand = install.FREEHAND_HOME
     if freehand.is_dir():
         check_skills(r, "freehand", freehand / "skills")
